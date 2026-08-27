@@ -1,7 +1,15 @@
 import { Link } from '@mui/material';
-import type { AnchorHTMLAttributes, ComponentProps } from 'react';
-import ReactMarkdown from 'react-markdown';
+import {
+    lazy,
+    Suspense,
+    type AnchorHTMLAttributes,
+    type ComponentProps,
+} from 'react';
 import { useNavigate } from 'react-router';
+
+// The markdown pipeline is a sizable dependency tree; loading it lazily
+// keeps it out of the entry bundle for pages that render no markdown.
+const ReactMarkdown = lazy(() => import('react-markdown'));
 
 const LinkRenderer = ({
     href = '',
@@ -29,9 +37,11 @@ export const Markdown = ({
     ...props
 }: MarkdownProps) => (
     <div className={className}>
-        <ReactMarkdown
-            components={{ a: LinkRenderer, ...components }}
-            {...props}
-        />
+        <Suspense fallback={null}>
+            <ReactMarkdown
+                components={{ a: LinkRenderer, ...components }}
+                {...props}
+            />
+        </Suspense>
     </div>
 );
