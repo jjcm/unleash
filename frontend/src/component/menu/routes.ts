@@ -44,7 +44,7 @@ import { FeatureTypesList } from 'component/featureTypes/FeatureTypesList';
 import { ViewIntegration } from 'component/integrations/ViewIntegration/ViewIntegration';
 import { PaginatedApplicationList } from '../application/ApplicationList/PaginatedApplicationList.jsx';
 import { AddonRedirect } from 'component/integrations/AddonRedirect/AddonRedirect';
-import { Insights } from '../insights/Insights.jsx';
+import { LazyInsights } from '../insights/LazyInsights.tsx';
 import { LazyImpactMetricsPage } from '../impact-metrics/LazyImpactMetricsPage.tsx';
 import { LazyImpactViewsPage } from '../impact-views/LazyImpactViewsPage.tsx';
 import { FeedbackList } from '../feedbackNew/FeedbackList.jsx';
@@ -179,7 +179,7 @@ export const routes: IRoute[] = [
     {
         path: '/insights',
         title: 'Analytics',
-        component: Insights,
+        component: LazyInsights,
         type: 'protected',
         menu: { primary: true },
         enterprise: true,
