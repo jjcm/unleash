@@ -1,8 +1,7 @@
-import { FeatureToggleListTable } from 'component/feature/FeatureToggleList/FeatureToggleListTable';
+import { lazy } from 'react';
 import { StrategyView } from 'component/strategies/StrategyView/StrategyView';
 import { StrategiesList } from 'component/strategies/StrategiesList/StrategiesList';
 import { TagTypeList } from 'component/tags/TagTypeList/TagTypeList';
-import { IntegrationList } from 'component/integrations/IntegrationList/IntegrationList';
 import Login from 'component/user/Login/Login';
 import { P } from 'component/common/flags';
 import { NewUser } from 'component/user/NewUser/NewUser';
@@ -51,13 +50,36 @@ import { FeedbackList } from '../feedbackNew/FeedbackList.jsx';
 import { Application } from 'component/application/Application';
 import { Signals } from 'component/signals/Signals';
 import { LazyCreateProject } from '../project/Project/CreateProject/LazyCreateProject.jsx';
-import { PersonalDashboard } from '../personalDashboard/PersonalDashboard.jsx';
+// The heaviest authenticated route components are code-split out of the
+// entry bundle so the sign-in screen does not pay for them. Only a handful
+// of routes are split this way: splitting every route scatters shared
+// modules into many tiny chunks and the request overhead costs more than
+// the bytes save.
+const FeatureToggleListTable = lazy(() =>
+    import('component/feature/FeatureToggleList/FeatureToggleListTable').then(
+        (module) => ({ default: module.FeatureToggleListTable }),
+    ),
+);
+const PersonalDashboard = lazy(() =>
+    import('../personalDashboard/PersonalDashboard.jsx').then((module) => ({
+        default: module.PersonalDashboard,
+    })),
+);
+const ChangeRequests = lazy(() =>
+    import('component/changeRequest/ChangeRequests/ChangeRequests').then(
+        (module) => ({ default: module.ChangeRequests }),
+    ),
+);
+const IntegrationList = lazy(() =>
+    import('component/integrations/IntegrationList/IntegrationList').then(
+        (module) => ({ default: module.IntegrationList }),
+    ),
+);
 import { WhatsNewPage } from 'component/whatsNew/WhatsNewPage';
 import { ReleaseManagement } from 'component/releases/ReleaseManagement/ReleaseManagement';
 import { CreateReleasePlanTemplate } from 'component/releases/ReleasePlanTemplate/CreateReleasePlanTemplate';
 import { EditReleasePlanTemplate } from 'component/releases/ReleasePlanTemplate/EditReleasePlanTemplate';
 import { UnknownFlagsTable } from 'component/unknownFlags/UnknownFlagsTable';
-import { ChangeRequests } from 'component/changeRequest/ChangeRequests/ChangeRequests';
 import { LazyStoriesPage } from 'component/stories/LazyStoriesPage.tsx';
 
 export const routes: IRoute[] = [
