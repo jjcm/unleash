@@ -1,4 +1,5 @@
 import 'whatwg-fetch';
+import 'themes/fonts.css';
 import 'themes/app.css';
 import 'regenerator-runtime/runtime';
 
