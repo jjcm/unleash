@@ -109,7 +109,24 @@ export default async function getApp(
     app.use(favicon(path.join(publicFolder, 'favicon.ico')));
     app.use(baseUriPath, favicon(path.join(publicFolder, 'favicon.ico')));
     app.use(baseUriPath, precompressedAssets(publicFolder));
-    app.use(baseUriPath, express.static(publicFolder, { index: false }));
+    const staticAssetsFolder = `${path.join(publicFolder, 'static')}${path.sep}`;
+    app.use(
+        baseUriPath,
+        express.static(publicFolder, {
+            index: false,
+            setHeaders: (res, filePath) => {
+                // Files under static/ carry a content hash in their name, so
+                // they can be cached forever: repeat visits skip both the
+                // transfer and the revalidation round trip.
+                if (filePath.startsWith(staticAssetsFolder)) {
+                    res.setHeader(
+                        'Cache-Control',
+                        'public, max-age=31536000, immutable',
+                    );
+                }
+            },
+        }),
+    );
 
     if (config.enableOAS && services.openApiService) {
         services.openApiService.useDocs(app);
