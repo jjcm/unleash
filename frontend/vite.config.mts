@@ -63,7 +63,10 @@ export default defineConfig(({ mode }) => {
                 assetsDir: 'static',
                 assetsInlineLimit: 0,
                 modulePreload: false,
-                cssCodeSplit: false,
+                // Split CSS per chunk so the render-blocking entry stylesheet
+                // only carries the rules the first paint can use; lazy chunks
+                // bring their own styles when they load.
+                cssCodeSplit: true,
                 ...(mode === 'development' ? { sourcemap: true } : {}),
             },
             server: {
