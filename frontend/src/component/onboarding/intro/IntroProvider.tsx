@@ -1,6 +1,8 @@
 import {
     createContext,
+    lazy,
     type ReactNode,
+    Suspense,
     useCallback,
     useContext,
     useRef,
@@ -8,7 +10,15 @@ import {
 } from 'react';
 import { useUiFlag } from 'hooks/useUiFlag';
 import useSplashApi from 'hooks/api/actions/useSplashApi/useSplashApi.ts';
-import { IntroDialog } from './IntroDialog.tsx';
+
+// The dialog and its content are heavy and only needed once a user actually
+// opens the intro, so they stay off the entry bundle; the provider itself is
+// the only part the app needs at boot.
+const IntroDialog = lazy(() =>
+    import('./IntroDialog.tsx').then((module) => ({
+        default: module.IntroDialog,
+    })),
+);
 
 export const ONBOARDING_INTRO_FINISHED_SPLASH_ID = 'onboarding-intro-finished';
 
@@ -37,6 +47,9 @@ export const IntroProvider = ({ children }: { children: ReactNode }) => {
     const enabled = useUiFlag('onboardingIntroTour');
     const { setSplashSeen } = useSplashApi();
     const [isOpen, setIsOpen] = useState(false);
+    // The lazy dialog is only mounted after the first open, so its chunk is
+    // never fetched during boot.
+    const [hasOpened, setHasOpened] = useState(false);
     // Held in refs so re-renders don't clear pending callbacks between the
     // open() call and the eventual close/finish.
     const onCloseRef = useRef<(() => void) | undefined>(undefined);
@@ -49,6 +62,7 @@ export const IntroProvider = ({ children }: { children: ReactNode }) => {
             onCloseRef.current = options?.onClose;
             onExitedRef.current = options?.onExited;
             onFinishRef.current = options?.onFinish;
+            setHasOpened(true);
             setIsOpen(true);
         },
         [enabled],
@@ -76,13 +90,15 @@ export const IntroProvider = ({ children }: { children: ReactNode }) => {
     return (
         <IntroContext.Provider value={{ open }}>
             {children}
-            {enabled && (
-                <IntroDialog
-                    open={isOpen}
-                    onClose={handleClose}
-                    onExited={handleExited}
-                    onFinish={handleFinish}
-                />
+            {enabled && hasOpened && (
+                <Suspense fallback={null}>
+                    <IntroDialog
+                        open={isOpen}
+                        onClose={handleClose}
+                        onExited={handleExited}
+                        onFinish={handleFinish}
+                    />
+                </Suspense>
             )}
         </IntroContext.Provider>
     );
