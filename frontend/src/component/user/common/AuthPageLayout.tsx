@@ -3,7 +3,7 @@ import { styled } from '@mui/material';
 import UnleashLogoDark from 'assets/img/logoDarkWithText.svg?react';
 import UnleashLogoWhite from 'assets/img/logoWithWhiteText.svg?react';
 import { ThemeMode } from 'component/common/ThemeMode/ThemeMode';
-import loginBackground from 'assets/img/loginBackground.png';
+import loginBackground from 'assets/img/loginBackground.webp';
 import { formatAssetPath } from 'utils/formatPath';
 
 const StyledPage = styled('div')(({ theme }) => ({
