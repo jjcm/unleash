@@ -9,8 +9,6 @@ import ResetPassword from 'component/user/ResetPassword/ResetPassword';
 import ResetPasswordSuccess from 'component/user/ResetPassword/ResetPasswordSuccess';
 import ForgottenPassword from 'component/user/ForgottenPassword/ForgottenPassword';
 import SignedOut from 'component/user/SignedOut/SignedOut';
-import { ProjectList } from 'component/project/ProjectList/ProjectList';
-import { ArchiveProjectList } from 'component/project/ProjectList/ArchiveProjectList';
 import CreateEnvironment from 'component/environments/CreateEnvironment/CreateEnvironment';
 import EditEnvironment from 'component/environments/EditEnvironment/EditEnvironment';
 import { EditContext } from 'component/context/EditContext/EditContext';
@@ -21,7 +19,6 @@ import ContextList from 'component/context/ContextList/ContextList/ContextList';
 import { CreateIntegration } from 'component/integrations/CreateIntegration/CreateIntegration';
 import { EditIntegration } from 'component/integrations/EditIntegration/EditIntegration';
 import { CopyFeatureToggle } from 'component/feature/CopyFeature/CopyFeature';
-import { EventPage } from 'component/events/EventPage/EventPage';
 import { CreateStrategy } from 'component/strategies/CreateStrategy/CreateStrategy';
 import { EditStrategy } from 'component/strategies/EditStrategy/EditStrategy';
 import { SplashPage } from 'component/splash/SplashPage/SplashPage';
@@ -30,9 +27,6 @@ import { CloneContextPage } from 'component/context/CloneContext/CloneContextPag
 import { CreateSegment } from 'component/segments/CreateSegment/CreateSegment';
 import { EditSegment } from 'component/segments/EditSegment/EditSegment';
 import type { INavigationMenuItem, IRoute } from 'interfaces/route';
-import { EnvironmentTable } from 'component/environments/EnvironmentTable/EnvironmentTable';
-import { SegmentTable } from '../segments/SegmentTable/SegmentTable.jsx';
-import { FeaturesArchiveTable } from 'component/archive/FeaturesArchiveTable';
 import { LazyPlayground } from 'component/playground/Playground/LazyPlayground';
 import { Profile } from 'component/user/Profile/Profile';
 import { LazyFeatureView } from 'component/feature/FeatureView/LazyFeatureView';
@@ -41,7 +35,6 @@ import { LazyProject } from 'component/project/Project/LazyProject';
 import { LoginHistory } from 'component/loginHistory/LoginHistory';
 import { FeatureTypesList } from 'component/featureTypes/FeatureTypesList';
 import { ViewIntegration } from 'component/integrations/ViewIntegration/ViewIntegration';
-import { PaginatedApplicationList } from '../application/ApplicationList/PaginatedApplicationList.jsx';
 import { AddonRedirect } from 'component/integrations/AddonRedirect/AddonRedirect';
 import { LazyInsights } from '../insights/LazyInsights.tsx';
 import { LazyImpactMetricsPage } from '../impact-metrics/LazyImpactMetricsPage.tsx';
@@ -75,8 +68,47 @@ const IntegrationList = lazy(() =>
         (module) => ({ default: module.IntegrationList }),
     ),
 );
+const ProjectList = lazy(() =>
+    import('component/project/ProjectList/ProjectList').then((module) => ({
+        default: module.ProjectList,
+    })),
+);
+const ArchiveProjectList = lazy(() =>
+    import('component/project/ProjectList/ArchiveProjectList').then(
+        (module) => ({ default: module.ArchiveProjectList }),
+    ),
+);
+const ReleaseManagement = lazy(() =>
+    import('component/releases/ReleaseManagement/ReleaseManagement').then(
+        (module) => ({ default: module.ReleaseManagement }),
+    ),
+);
+const EventPage = lazy(() =>
+    import('component/events/EventPage/EventPage').then((module) => ({
+        default: module.EventPage,
+    })),
+);
+const EnvironmentTable = lazy(() =>
+    import('component/environments/EnvironmentTable/EnvironmentTable').then(
+        (module) => ({ default: module.EnvironmentTable }),
+    ),
+);
+const SegmentTable = lazy(() =>
+    import('../segments/SegmentTable/SegmentTable.jsx').then((module) => ({
+        default: module.SegmentTable,
+    })),
+);
+const FeaturesArchiveTable = lazy(() =>
+    import('component/archive/FeaturesArchiveTable').then((module) => ({
+        default: module.FeaturesArchiveTable,
+    })),
+);
+const PaginatedApplicationList = lazy(() =>
+    import('../application/ApplicationList/PaginatedApplicationList.jsx').then(
+        (module) => ({ default: module.PaginatedApplicationList }),
+    ),
+);
 import { WhatsNewPage } from 'component/whatsNew/WhatsNewPage';
-import { ReleaseManagement } from 'component/releases/ReleaseManagement/ReleaseManagement';
 import { CreateReleasePlanTemplate } from 'component/releases/ReleasePlanTemplate/CreateReleasePlanTemplate';
 import { EditReleasePlanTemplate } from 'component/releases/ReleasePlanTemplate/EditReleasePlanTemplate';
 import { UnknownFlagsTable } from 'component/unknownFlags/UnknownFlagsTable';
