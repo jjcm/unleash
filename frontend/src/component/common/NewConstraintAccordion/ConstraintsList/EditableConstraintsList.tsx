@@ -1,12 +1,27 @@
 import { createUuid } from 'utils/createUuid';
 import type React from 'react';
-import { useCallback, useEffect, useImperativeHandle, memo } from 'react';
+import {
+    lazy,
+    Suspense,
+    useCallback,
+    useEffect,
+    useImperativeHandle,
+    memo,
+} from 'react';
 import { forwardRef } from 'react';
 import { styled } from '@mui/material';
 import type { IConstraint } from 'interfaces/strategy';
 import produce from 'immer';
 import { ConstraintsList } from 'component/common/ConstraintsList/ConstraintsList';
-import { EditableConstraint } from 'component/feature/FeatureStrategy/FeatureStrategyConstraints/EditableConstraint/EditableConstraint';
+
+// The constraint editor drags a full regex engine with it; loading it lazily
+// keeps that engine out of the entry bundle until someone actually edits a
+// constraint.
+const EditableConstraint = lazy(() =>
+    import(
+        'component/feature/FeatureStrategy/FeatureStrategyConstraints/EditableConstraint/EditableConstraint'
+    ).then((module) => ({ default: module.EditableConstraint })),
+);
 import { createEmptyConstraint } from '../../../../utils/createEmptyConstraint.ts';
 import { constraintId } from 'constants/constraintId.ts';
 
@@ -54,11 +69,13 @@ const ConstraintItem = memo(
             [setConstraints, index],
         );
         return (
-            <EditableConstraint
-                constraint={constraint}
-                onDelete={handleDelete}
-                onUpdate={handleUpdate}
-            />
+            <Suspense fallback={null}>
+                <EditableConstraint
+                    constraint={constraint}
+                    onDelete={handleDelete}
+                    onUpdate={handleUpdate}
+                />
+            </Suspense>
         );
     },
 );

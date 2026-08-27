@@ -1,11 +1,19 @@
-import { type FC, useEffect } from 'react';
+import { type FC, lazy, Suspense, useEffect } from 'react';
 import { useAuthSplash } from 'hooks/api/getters/useAuth/useAuthSplash.ts';
 import useProjects from 'hooks/api/getters/useProjects/useProjects.ts';
 import useProjectOverview from 'hooks/api/getters/useProjectOverview/useProjectOverview.ts';
 import useUiConfig from 'hooks/api/getters/useUiConfig/useUiConfig.ts';
 import useSplashApi from 'hooks/api/actions/useSplashApi/useSplashApi.ts';
-import { FloatingOnboardingChecklist } from './FloatingOnboardingChecklist.tsx';
 import { CHECKLIST_PROJECT_ID } from './useChecklistContextValue.ts';
+
+// The checklist carries SDK connection dialogs, code snippets, and a syntax
+// highlighter; loading it lazily keeps all of that out of the layout's
+// entry bundle for the vast majority of sessions where it never shows.
+const FloatingOnboardingChecklist = lazy(() =>
+    import('./FloatingOnboardingChecklist.tsx').then((module) => ({
+        default: module.FloatingOnboardingChecklist,
+    })),
+);
 import {
     ONBOARDING_CHECKLIST_ELIGIBILITY_DECIDED_SPLASH_ID,
     ONBOARDING_CHECKLIST_ELIGIBLE_SPLASH_ID,
@@ -15,7 +23,12 @@ import {
 export const FloatingOnboardingChecklistVisibilityGate: FC = () => {
     const visibility = useOnboardingChecklistVisibility();
     if (visibility === 'hidden') return null;
-    if (visibility === 'visible') return <FloatingOnboardingChecklist />;
+    if (visibility === 'visible')
+        return (
+            <Suspense fallback={null}>
+                <FloatingOnboardingChecklist />
+            </Suspense>
+        );
     return <UndecidedVisibilityLatch />;
 };
 
