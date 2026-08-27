@@ -213,8 +213,14 @@ export default async function getApp(
         app.use(catchAllErrorHandler(config.getLogger));
     }
 
+    // A short freshness window lets repeat visits within it skip the
+    // revalidation round trip for the document while still picking up new
+    // frontend builds quickly.
+    const indexHTMLCacheControl = 'public, max-age=60';
+
     app.get(`${baseUriPath}`, (_req, res) => {
         res.set('Content-Type', 'text/html');
+        res.set('Cache-Control', indexHTMLCacheControl);
         res.send(indexHTML);
     });
 
@@ -236,6 +242,7 @@ export default async function getApp(
             res.status(404).send(indexHTML);
             return;
         }
+        res.set('Cache-Control', indexHTMLCacheControl);
         res.send(indexHTML);
     });
 
