@@ -39,6 +39,7 @@ import { userTokenClientApiLogger } from './middleware/user-token-client-api-log
 import backendApiAccessMiddleware from './middleware/backend-token-middleware.js';
 import frontendApiAccessMiddleware from './middleware/frontend-token-middleware.js';
 import { createRateLimitMiddleware } from './middleware/rate-limit-middleware.js';
+import { precompressedAssets } from './middleware/precompressed-assets.js';
 
 export default async function getApp(
     config: IUnleashConfig,
@@ -107,6 +108,7 @@ export default async function getApp(
     app.use(express.urlencoded({ extended: true }));
     app.use(favicon(path.join(publicFolder, 'favicon.ico')));
     app.use(baseUriPath, favicon(path.join(publicFolder, 'favicon.ico')));
+    app.use(baseUriPath, precompressedAssets(publicFolder));
     app.use(baseUriPath, express.static(publicFolder, { index: false }));
 
     if (config.enableOAS && services.openApiService) {
