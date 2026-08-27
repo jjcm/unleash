@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { usePageTitle } from 'hooks/usePageTitle';
 import { ConditionallyRender } from 'component/common/ConditionallyRender/ConditionallyRender';
 import {
@@ -11,7 +12,13 @@ import {
 import { useRequiredPathParam } from 'hooks/useRequiredPathParam';
 import { useApplicationOverview } from 'hooks/api/getters/useApplicationOverview/useApplicationOverview';
 import { ApplicationIssues } from './ApplicationIssues/ApplicationIssues.tsx';
-import { ApplicationChart } from './ApplicationChart.tsx';
+// The connection graph brings a diagram-drawing library with it; loading it
+// lazily keeps that library out of the entry bundle.
+const ApplicationChart = lazy(() =>
+    import('./ApplicationChart.tsx').then((module) => ({
+        default: module.ApplicationChart,
+    })),
+);
 import TopicOutlinedIcon from '@mui/icons-material/TopicOutlined';
 import { Badge } from '../common/Badge/Badge.tsx';
 import { Link, useNavigate } from 'react-router';
@@ -134,7 +141,9 @@ const ApplicationOverview = () => {
 
                     <StyledDivider />
                     <ApplicationIssues application={data} />
-                    <ApplicationChart data={data} />
+                    <Suspense fallback={null}>
+                        <ApplicationChart data={data} />
+                    </Suspense>
                 </ApplicationContainer>
             }
         />

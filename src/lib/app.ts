@@ -39,6 +39,7 @@ import { userTokenClientApiLogger } from './middleware/user-token-client-api-log
 import backendApiAccessMiddleware from './middleware/backend-token-middleware.js';
 import frontendApiAccessMiddleware from './middleware/frontend-token-middleware.js';
 import { createRateLimitMiddleware } from './middleware/rate-limit-middleware.js';
+import { precompressedAssets } from './middleware/precompressed-assets.js';
 
 export default async function getApp(
     config: IUnleashConfig,
@@ -107,7 +108,25 @@ export default async function getApp(
     app.use(express.urlencoded({ extended: true }));
     app.use(favicon(path.join(publicFolder, 'favicon.ico')));
     app.use(baseUriPath, favicon(path.join(publicFolder, 'favicon.ico')));
-    app.use(baseUriPath, express.static(publicFolder, { index: false }));
+    app.use(baseUriPath, precompressedAssets(publicFolder));
+    const staticAssetsFolder = `${path.join(publicFolder, 'static')}${path.sep}`;
+    app.use(
+        baseUriPath,
+        express.static(publicFolder, {
+            index: false,
+            setHeaders: (res, filePath) => {
+                // Files under static/ carry a content hash in their name, so
+                // they can be cached forever: repeat visits skip both the
+                // transfer and the revalidation round trip.
+                if (filePath.startsWith(staticAssetsFolder)) {
+                    res.setHeader(
+                        'Cache-Control',
+                        'public, max-age=31536000, immutable',
+                    );
+                }
+            },
+        }),
+    );
 
     if (config.enableOAS && services.openApiService) {
         services.openApiService.useDocs(app);
@@ -211,9 +230,28 @@ export default async function getApp(
         app.use(catchAllErrorHandler(config.getLogger));
     }
 
-    app.get(`${baseUriPath}`, (_req, res) => {
+    // A short freshness window lets repeat visits within it skip the
+    // revalidation round trip for the document while still picking up new
+    // frontend builds quickly.
+    const indexHTMLCacheControl = 'public, max-age=60';
+
+    // The built index.html carries a static shell that paints the auth page's
+    // largest content before the app bundle loads. Visitors that already have
+    // a session get the document without it, so signed-in views never flash
+    // the sign-in backdrop.
+    const authShellPattern = /<!--auth-shell-->[\s\S]*?<!--\/auth-shell-->/;
+    const indexHTMLWithoutAuthShell = indexHTML.replace(authShellPattern, '');
+    const sessionCookieName = config.session.cookieName;
+    const selectIndexHTML = (req: express.Request): string =>
+        req.cookies?.[sessionCookieName]
+            ? indexHTMLWithoutAuthShell
+            : indexHTML;
+
+    app.get(`${baseUriPath}`, (req, res) => {
         res.set('Content-Type', 'text/html');
-        res.send(indexHTML);
+        res.set('Cache-Control', indexHTMLCacheControl);
+        res.vary('Cookie');
+        res.send(selectIndexHTML(req));
     });
 
     // handle all API 404s
@@ -234,7 +272,9 @@ export default async function getApp(
             res.status(404).send(indexHTML);
             return;
         }
-        res.send(indexHTML);
+        res.set('Cache-Control', indexHTMLCacheControl);
+        res.vary('Cookie');
+        res.send(selectIndexHTML(req));
     });
 
     return app;

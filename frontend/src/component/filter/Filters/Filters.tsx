@@ -1,7 +1,14 @@
-import { type FC, useEffect, useMemo, useState } from 'react';
+import { type FC, lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Box, Icon, styled } from '@mui/material';
 import { AddFilterButton } from '../AddFilterButton.tsx';
-import { FilterDateItem } from 'component/common/FilterDateItem/FilterDateItem';
+// The date filter drags the date-picker suite and its date library into
+// whatever bundle renders filters; loading it lazily keeps both out of the
+// entry bundle.
+const FilterDateItem = lazy(() =>
+    import('component/common/FilterDateItem/FilterDateItem').then((module) => ({
+        default: module.FilterDateItem,
+    })),
+);
 import {
     FilterItem,
     type FilterItemParams,
@@ -117,25 +124,28 @@ const RenderFilter: FC<RenderFilterProps> = ({
 
     if (isDateFilterItem(filter)) {
         return (
-            <FilterDateItem
-                key={filter.label}
-                initMode={initMode}
-                label={label}
-                name={filter.label}
-                state={state}
-                operators={filter.dateOperators}
-                onChange={(value) => onChange({ [filter.filterKey]: value })}
-                onRangeChange={
-                    isDateRangeFilterItem(filter)
-                        ? rangeChangeHandler(filter)
-                        : undefined
-                }
-                onChipClose={
-                    filter.persistent
-                        ? undefined
-                        : () => onChipClose?.(filter.label)
-                }
-            />
+            <Suspense fallback={null} key={filter.label}>
+                <FilterDateItem
+                    initMode={initMode}
+                    label={label}
+                    name={filter.label}
+                    state={state}
+                    operators={filter.dateOperators}
+                    onChange={(value) =>
+                        onChange({ [filter.filterKey]: value })
+                    }
+                    onRangeChange={
+                        isDateRangeFilterItem(filter)
+                            ? rangeChangeHandler(filter)
+                            : undefined
+                    }
+                    onChipClose={
+                        filter.persistent
+                            ? undefined
+                            : () => onChipClose?.(filter.label)
+                    }
+                />
+            </Suspense>
         );
     }
 

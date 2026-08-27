@@ -12,7 +12,7 @@
   "type": "module",
   "scripts": {
     "ci": "pnpm run lint:fix && pnpm run ts:check && pnpm run build --logLevel=error && pnpm run test --reporter=dot",
-    "build": "pnpm run lint:material:icons && vite build",
+    "build": "pnpm run lint:material:icons && vite build && node scripts/precompress-assets.mjs build",
     "dev": "vite",
     "start": "vite",
     "start:prod": "vite build && vite preview",

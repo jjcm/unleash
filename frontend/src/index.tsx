@@ -1,6 +1,5 @@
-import 'whatwg-fetch';
+import 'themes/fonts.css';
 import 'themes/app.css';
-import 'regenerator-runtime/runtime';
 
 import ReactDOM from 'react-dom/client';
 import { ApplicationRoot } from './ApplicationRoot.tsx';
