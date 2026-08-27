@@ -218,10 +218,23 @@ export default async function getApp(
     // frontend builds quickly.
     const indexHTMLCacheControl = 'public, max-age=60';
 
-    app.get(`${baseUriPath}`, (_req, res) => {
+    // The built index.html carries a static shell that paints the auth page's
+    // largest content before the app bundle loads. Visitors that already have
+    // a session get the document without it, so signed-in views never flash
+    // the sign-in backdrop.
+    const authShellPattern = /<!--auth-shell-->[\s\S]*?<!--\/auth-shell-->/;
+    const indexHTMLWithoutAuthShell = indexHTML.replace(authShellPattern, '');
+    const sessionCookieName = config.session.cookieName;
+    const selectIndexHTML = (req: express.Request): string =>
+        req.cookies?.[sessionCookieName]
+            ? indexHTMLWithoutAuthShell
+            : indexHTML;
+
+    app.get(`${baseUriPath}`, (req, res) => {
         res.set('Content-Type', 'text/html');
         res.set('Cache-Control', indexHTMLCacheControl);
-        res.send(indexHTML);
+        res.vary('Cookie');
+        res.send(selectIndexHTML(req));
     });
 
     // handle all API 404s
@@ -243,7 +256,8 @@ export default async function getApp(
             return;
         }
         res.set('Cache-Control', indexHTMLCacheControl);
-        res.send(indexHTML);
+        res.vary('Cookie');
+        res.send(selectIndexHTML(req));
     });
 
     return app;
